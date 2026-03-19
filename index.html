@@ -359,10 +359,12 @@ function render(){
       stats.appendChild(el('div',{className:'stat'},el('div',{className:'stat-l'},s.l),el('div',{className:'stat-v'},s.v),s.s?el('div',{className:'stat-s'},s.s):el('span')));
     });
     main.appendChild(stats);
-    const ta=el('textarea',{rows:'3',placeholder:"Ej: 'Pagué 1250000 con Mercado Pago en Servitecho' o '2500 en el super, era de mi marido'"});
+    const ta=el('textarea',{rows:'3',id:'main-input',placeholder:"Ej: 'Pagué 1250000 con Mercado Pago en Servitecho' o '2500 en el super, era de mi marido'"});
     ta.value=state.inputText;
-    ta.addEventListener('input',e=>state.inputText=e.target.value);
-    const btnReg=el('button',{className:'btn btn-p btn-sm',onClick:async()=>{
+    ta.addEventListener('input',e=>{state.inputText=e.target.value;});
+    const btnReg=el('button',{className:'btn btn-p btn-sm',onClick:()=>{
+      const currentText=(document.getElementById('main-input')&&document.getElementById('main-input').value)||state.inputText;
+      state.inputText=currentText;
       if(!state.inputText.trim())return;
       const parsed=parseGasto(state.inputText,state.config.people,state.config.payments);
       state.pending={...parsed,textoOriginal:state.inputText};render();
@@ -508,8 +510,9 @@ function mkConfirm(){
       el('button',{className:'btn btn-p btn-sm',style:'flex:1',onClick:async()=>{
         state.loading=true;render();
         const ok=await addGasto(form);
-        state.loading=false;state.pending=null;state.inputText='';
-        showToast(ok?'✅ '+fmt(form.monto)+' registrado':'❌ Error al guardar');render();
+        state.loading=false;state.pending=null;state.inputText='';if(document.getElementById('main-input'))document.getElementById('main-input').value='';
+        showToast(ok?'✅ '+fmt(form.monto)+' registrado':'❌ Error al guardar');
+        render();
       }},'✓ Guardar gasto'),
       el('button',{className:'btn btn-g btn-sm',onClick:()=>{state.pending=null;render();}},'Cancelar')
     ));
